@@ -158,7 +158,7 @@ MONTHS.forEach((m,i)=>{PAGE[2*i+2]=[m+' illustration',PRAC[i]+' + mini-calendar'
 PAGE[26]=['Corporate back page','Dark, QR, office address'];
 PAGE[27]=['2028 year planner','12 mini-months'];
 PAGE[28]=['About the calendar','Dark, credits and intro text'];
-const N=14, img=p=>'pages/p'+String(p).padStart(2,'0')+'.jpg';
+const N=14, img=p=>'p'+String(p).padStart(2,'0')+'.jpg';
 const frontPage=n=>n<N?2*n+1:null, rearPage=n=>n>0?2*n:null;
 
 // ---------- geometry constants (inches) ----------
