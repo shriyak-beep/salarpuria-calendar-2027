@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 desk calendar assembly proof</title>
+<meta name="claude:search" content="Interactive 3D proof of a Wiro-bound triangular desk calendar, 240 by 165 mm with 14 leaves printed both sides. Flip each leaf over the top binding, orbit the tent to see the front and rear, and read which PDF page shows on each face at every stage. Includes a pagination map, page 28 visibility tracker, view presets, reset and an automatic flip demo. A print-production imposition and binding mock-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a production proof, calm and exact; the calendar's own cream, deep teal and Salarpuria red.
+   IDEA: a press-check bench: the assembled object under lights, beside the imposition docket.
+   PICTURE: the 3D tent calendar itself, large, flipping over its wire.
+   COLOUR and TYPE: warm paper ground, teal ink, red for what is visible now; Montserrat throughout.
+   LAYOUT: stage left (full height), docket panel right; stacks below 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#efe9df,#171615);--stage:light-dark(#e4ddd1,#22201d);--panel:light-dark(#fbf8f2,#1d1c1a);--ink:light-dark(#1d2e2b,#ece6db);--mute:light-dark(#5d6a66,#a49d91);--line:light-dark(#dcd4c6,#34312c);--red:light-dark(#c62a1f,#ff6b5c);--hi:light-dark(#fde4d6,#3d221d);--teal:light-dark(#1f3a35,#8cc5b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh}
+#stage{position:relative;background:radial-gradient(ellipse at 50% 38%,light-dark(#f7f3ec,#34302b) 0%,var(--stage) 70%);overflow:hidden;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.badges{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.badge{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;backdrop-filter:blur(6px)}
+.badge b{color:var(--red)}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:var(--mute)}
+.bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px;backdrop-filter:blur(8px)}
+.bar .grp{display:flex;gap:4px;align-items:center}
+.bar .sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+.btn{min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:var(--teal)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.btn.on{background:var(--teal);color:var(--panel);border-color:var(--teal)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+#slider{width:130px;accent-color:var(--red)}
+#stateTxt{font-size:13px;font-weight:600;min-width:84px;text-align:center}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}#stage{height:68vh;min-height:440px}}
+</style>
+<main>
+<section id="stage" aria-label="3D calendar preview">
+  <div id="load">Loading artwork…</div>
+  <div class="badges">
+    <div class="badge">Front face: <b id="bFront">p.1</b></div>
+    <div class="badge">Rear face: <b id="bRear">stand</b></div>
+    <div class="badge" id="bView">View: perspective</div>
+  </div>
+  <div class="bar">
+    <div class="grp">
+      <button class="btn" id="prev" title="Flip the last leaf back to the front (←)">← Flip back</button>
+      <span id="stateTxt">0 / 14</span>
+      <button class="btn pri" id="next" title="Flip the next leaf over the Wiro (→)">Flip forward →</button>
+    </div>
+    <input type="range" id="slider" min="0" max="14" value="0" aria-label="Number of leaves flipped">
+    <span class="sep"></span>
+    <div class="grp" id="views">
+      <button class="btn" data-v="front">Front</button>
+      <button class="btn" data-v="rear">Rear</button>
+      <button class="btn" data-v="side">Side</button>
+      <button class="btn on" data-v="persp">3/4</button>
+    </div>
+    <span class="sep"></span>
+    <div class="grp">
+      <button class="btn" id="spin">Rotate 360°</button>
+      <button class="btn" id="demo">Auto demo</button>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+  </div>
+</section>
+
+<style>
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:20px 20px 32px}
+h1{font-size:20px;line-height:1.2;margin:0 0 4px;text-wrap:balance}
+h2{font-size:15px;margin:22px 0 8px}
+.meta{color:var(--mute);font-size:13px;margin:0}
+.now{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.face{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px}
+.face img{width:100%;aspect-ratio:240/165;object-fit:cover;border-radius:4px;display:block;background:var(--line);margin-bottom:6px}
+.face .blank{width:100%;aspect-ratio:240/165;border-radius:4px;background:#2c2a27;color:#bbb;display:grid;place-items:center;margin-bottom:6px;font-size:12px}
+.face strong{display:block}
+.p28{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+.p28.vis{background:var(--hi)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:1px solid var(--line);padding:6px 4px}
+td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+td.n{font-weight:700;width:34px}
+.pg{display:block;width:100%;text-align:left;border:0;background:none;padding:3px 4px;border-radius:5px;cursor:pointer}
+.pg:hover{background:var(--line)}
+.pg b{font-weight:700}
+.pg small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.pg.vis{background:var(--hi);outline:1px solid var(--red)}
+.pg.vis b{color:var(--red)}
+td.pos{font-size:12px;color:var(--mute);width:58px}
+.opt{display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.opt label{display:flex;gap:8px;align-items:flex-start}
+.opt select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px;width:100%;font-size:14px}
+ul.notes{padding-left:18px;margin:6px 0;font-size:13px;color:var(--mute)}
+ul.notes li{margin:4px 0}
+@media(max-width:900px){aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<aside>
+  <h1>Salarpuria 2027 desk calendar: assembly proof</h1>
+  <p class="meta">Trim 240 × 165 mm (9.45 × 6.50 in) · 28 PDF pages = 14 leaves, printed both sides · 3:1 Wiro along the top · tent stand</p>
+
+  <div class="now">
+    <div class="face" id="fFront"></div>
+    <div class="face" id="fRear"></div>
+  </div>
+  <div class="p28" id="p28"></div>
+
+  <h2>Pagination map</h2>
+  <p class="meta" style="margin-bottom:6px">Click a page to jump to the stage where it is visible. Highlighted pages are showing now.</p>
+  <table>
+    <thead><tr><th>Leaf</th><th>Front (faces you, unflipped)</th><th>Reverse (faces rear, flipped)</th><th>Now</th></tr></thead>
+    <tbody id="map"></tbody>
+  </table>
+
+  <h2>Proof options</h2>
+  <div class="opt">
+    <label><input type="checkbox" id="holes" checked> Show Wiro punch holes (3:1 pitch, 3.5 × 4 mm slots, 2.5 mm from the top edge)</label>
+    <label style="flex-direction:column;gap:4px">Reverse-side imposition
+      <select id="impo">
+        <option value="h2h">Head-to-head: turn on the short (side) edge</option>
+        <option value="tumble">Head-to-foot: tumble on the long (top) edge</option>
+      </select>
+    </label>
+  </div>
+
+  <h2>Orientation rule</h2>
+  <ul class="notes">
+    <li>A tent-calendar leaf goes over the top and hangs down the rear panel, so it keeps its own "up". Its reverse is read from behind with the head still at the Wiro.</li>
+    <li>That means the reverse is printed <b>head-to-head</b>, like a book page. Switch to head-to-foot above to see the fault: every rear page shows upside down.</li>
+  </ul>
+  <h2>Assumptions to confirm</h2>
+  <ul class="notes">
+    <li>Leaf <i>k</i> = PDF p.(2k−1) front, p.(2k) reverse, in the exact PDF order.</li>
+    <li>All 14 leaves are loose on the Wiro, and leaf 14 can be flipped too.</li>
+    <li>The stand's front and rear panels are unprinted (shown in charcoal).</li>
+    <li>Leaf stock about 0.4 mm (around 300 gsm art card). Stand: 2 mm board, 17° per side.</li>
+  </ul>
+</aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const PRAC=['Surya pranayama','Maitri meditation','Sheetkari pranayama','Shoo hum meditation','Nadi shuddhi','Natraj meditation','Brahmari pranayama','Mudra meditation','Ujjayi pranayama','Trataka meditation','Bhastrika pranayama','Sankalpa meditation'];
+const PAGE={1:['Cover','2027 Calendar']};
+MONTHS.forEach((m,i)=>{PAGE[2*i+2]=[m+' illustration',PRAC[i]+' + mini-calendar'];PAGE[2*i+3]=[m+' date grid','Holidays + notes']});
+PAGE[26]=['Corporate back page','Dark, QR, office address'];
+PAGE[27]=['2028 year planner','12 mini-months'];
+PAGE[28]=['About the calendar','Dark, credits and intro text'];
+const N=14, img=p=>'pages/p'+String(p).padStart(2,'0')+'.jpg';
+const frontPage=n=>n<N?2*n+1:null, rearPage=n=>n>0?2*n:null;
+
+// ---------- geometry constants (inches) ----------
+const W=9.449,H=6.496,T=0.016,SEG=40;
+const AL=17*Math.PI/180, LB=6.95, BT=0.08, BASE=0.08;
+const APEX=BASE+LB*Math.cos(AL), R=0.2, START=0.03;
+const OFF0=BT/2+0.012;
+const PHI0=AL, PHI1=2*Math.PI-AL;
+
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,1,0.3,200);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.minDistance=7;controls.maxDistance=50;controls.maxPolarAngle=Math.PI*0.53;
+const TARGET=new THREE.Vector3(0,3.35,0);controls.target.copy(TARGET);
+
+scene.add(new THREE.HemisphereLight(0xfffaf0,0x6d6458,0.5));
+const key=new THREE.DirectionalLight(0xffffff,0.78);key.position.set(7,15,10);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:50});key.shadow.bias=-0.0004;key.shadow.radius=4;
+scene.add(key);
+const fill=new THREE.DirectionalLight(0xfff4e6,0.3);fill.position.set(-6,9,-11);scene.add(fill);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.ShadowMaterial({opacity:0.22}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+// stand
+const boardMat=new THREE.MeshStandardMaterial({color:0x2e2b28,roughness:0.9});
+const edgeMat=new THREE.MeshStandardMaterial({color:0x8d8273,roughness:1});
+function board(side){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(W,LB,BT),[edgeMat,edgeMat,edgeMat,edgeMat,boardMat,boardMat]);
+  m.rotation.x=-side*AL;
+  m.position.set(0,APEX-LB/2*Math.cos(AL),side*LB/2*Math.sin(AL));
+  m.castShadow=m.receiveShadow=true;scene.add(m);return m;
+}
+board(1);board(-1);
+const baseW=2*LB*Math.sin(AL)+0.1;
+const base=new THREE.Mesh(new THREE.BoxGeometry(W,BASE,baseW),[edgeMat,edgeMat,boardMat,boardMat,edgeMat,edgeMat]);
+base.position.y=BASE/2;base.castShadow=base.receiveShadow=true;scene.add(base);
+
+// wiro: 3:1 pitch, double loop
+const wireMat=new THREE.MeshStandardMaterial({color:0xc4c8cc,metalness:0.6,roughness:0.3});
+const ringG=new THREE.TorusGeometry(R,0.02,8,32);
+const HOLES=27,PITCH=1/3;
+for(let i=0;i<HOLES;i++){const x=(i-(HOLES-1)/2)*PITCH;
+  for(const dx of[-0.04,0.04]){const r=new THREE.Mesh(ringG,wireMat);r.rotation.y=Math.PI/2;r.position.set(x+dx,APEX,0);r.castShadow=true;scene.add(r)}}
+
+// hole masks
+function mask(atBottom){const c=document.createElement('canvas');c.width=2048;c.height=Math.round(2048*H/W);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';
+  const sx=c.width/240,sy=c.height/165;
+  for(let i=0;i<HOLES;i++){const xm=120+(i-(HOLES-1)/2)*8.4667;const y=atBottom?165-2.5-4:2.5;g.fillRect((xm-1.75)*sx,y*sy,3.5*sx,4*sy)}
+  const t=new THREE.CanvasTexture(c);return t}
+const MASK=mask(false),MASKB=mask(true),NOMASK=null;
+
+// leaves
+const leaves=[],pickables=[];
+const tl=new THREE.TextureLoader();let loaded=0;
+const maxAniso=renderer.capabilities.getMaxAnisotropy();
+function tex(p){return tl.load(img(p),t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=maxAniso;t.needsUpdate=true;loaded++;
+  document.getElementById('load').textContent='Loading artwork '+loaded+' / 28';if(loaded===28)document.getElementById('load').remove()},undefined,()=>{document.getElementById('load').textContent='Could not load page '+p})}
+for(let i=0;i<N;i++){
+  const g=new THREE.PlaneGeometry(W,H,1,SEG);
+  const gb=new THREE.BufferGeometry();gb.setIndex(g.index);gb.setAttribute('position',g.attributes.position);gb.setAttribute('normal',g.attributes.normal);
+  const uv=g.attributes.uv.array.slice();gb.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  const fm=new THREE.MeshStandardMaterial({map:tex(2*i+1),roughness:0.82,alphaMap:MASK,alphaTest:0.5,side:THREE.FrontSide});
+  const bm=new THREE.MeshStandardMaterial({map:tex(2*i+2),roughness:0.82,alphaMap:MASK,alphaTest:0.5,side:THREE.BackSide});
+  const f=new THREE.Mesh(g,fm),b=new THREE.Mesh(gb,bm);
+  for(const m of[f,b]){m.castShadow=true;m.userData.i=i;scene.add(m);pickables.push(m)}
+  f.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,alphaMap:MASK,alphaTest:0.5});
+  leaves.push({g,gb,fm,bm,q:0,p:0,target:0,sign:1,delay:0,dirty:true});
+}
+function setImpo(mode){for(const L of leaves){const src=L.g.attributes.uv.array,dst=L.gb.attributes.uv.array;
+  for(let k=0;k<src.length;k+=2){if(mode==='h2h'){dst[k]=1-src[k];dst[k+1]=src[k+1]}else{dst[k]=src[k];dst[k+1]=1-src[k+1]}}
+  L.gb.attributes.uv.needsUpdate=true;L.bm.alphaMap=holesOn?(mode==='h2h'?MASK:MASKB):null;L.bm.needsUpdate=true}}
+let holesOn=true,impo='h2h';
+function setHoles(on){holesOn=on;for(const L of leaves){L.fm.alphaMap=on?MASK:null;L.fm.needsUpdate=true}setImpo(impo)}
+
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function shape(L,i){
+  const p=L.p,pos=L.g.attributes.position.array;
+  const phiB=PHI0+p*(PHI1-PHI0);
+  const offF=OFF0+(N-1-i)*T,offR=OFF0+i*T,off=offF*(1-p)-offR*p;
+  const curl=1.15*Math.sin(Math.PI*p)*L.sign;
+  let y=APEX-Math.cos(phiB)*START+Math.sin(phiB)*off, z=Math.sin(phiB)*START+Math.cos(phiB)*off;
+  const ds=H/SEG;
+  for(let j=0;j<=SEG;j++){
+    // PlaneGeometry rows: j=0 is the top row (v=1); two vertices per row
+    pos[j*6+0]=-W/2;pos[j*6+1]=y;pos[j*6+2]=z;pos[j*6+3]=W/2;pos[j*6+4]=y;pos[j*6+5]=z;
+    const s=(j+0.5)/SEG;
+    let phi=phiB-curl*Math.pow(s,1.6);
+    phi=Math.min(Math.max(phi,PHI0+0.004),PHI1-0.004);
+    y+=-Math.cos(phi)*ds;z+=Math.sin(phi)*ds;
+  }
+  L.g.attributes.position.needsUpdate=true;L.g.computeVertexNormals();
+  L.g.computeBoundingSphere();L.gb.boundingSphere=L.g.boundingSphere;
+}
+
+// ---------- state ----------
+const flippedCount=()=>leaves.filter(l=>l.target===1).length;
+function flipTo(n,stagger=0.12){
+  n=Math.max(0,Math.min(N,n));const cur=flippedCount();let k=0;
+  if(n>cur){for(let i=cur;i<n;i++){const L=leaves[i];L.target=1;L.sign=1;L.delay=(k++)*stagger}}
+  else if(n<cur){for(let i=cur-1;i>=n;i--){const L=leaves[i];L.target=0;L.sign=-1;L.delay=(k++)*stagger}}
+  ui();
+}
+const $=id=>document.getElementById(id);
+function faceCard(label,p,blankTxt){
+  return '<span style="color:var(--mute)">'+label+'</span>'+(p?'<img src="'+img(p)+'" alt="PDF page '+p+'"><strong>PDF p.'+p+'</strong>'+PAGE[p][0]+' · leaf '+Math.ceil(p/2)+' '+(p%2?'front':'reverse'):'<div class="blank">'+blankTxt+'</div><strong>No page</strong>'+blankTxt);
+}
+function ui(){
+  const n=flippedCount(),fp=frontPage(n),rp=rearPage(n);
+  $('stateTxt').textContent=n+' / 14 flipped';$('slider').value=n;
+  $('bFront').textContent=fp?'p.'+fp+' · '+PAGE[fp][0]:'bare stand panel';
+  $('bRear').textContent=rp?'p.'+rp+' · '+PAGE[rp][0]:'bare stand panel';
+  $('fFront').innerHTML=faceCard('Seen from the front',fp,'Stand front panel');
+  $('fRear').innerHTML=faceCard('Seen from the rear',rp,'Stand rear panel');
+  const v=rp===28;
+  $('p28').className='p28'+(v?' vis':'');
+  $('p28').innerHTML=v?'<b>Page 28 is visible now</b>, on the rear, as the reverse of leaf 14. This only happens after all 14 leaves are flipped. The front then shows only the bare stand.'
+    :'<b>Page 28: hidden.</b> It is the reverse of leaf 14 (behind the 2028 planner) and faces the stand\'s front panel. It appears only at stage 14 of 14, after every leaf has been flipped. <button class="btn" id="go28" style="min-height:32px;margin-top:6px">Show me</button>';
+  const g=$('go28');if(g)g.onclick=()=>{flipTo(14,0.08);view('rear')};
+  for(const b of document.querySelectorAll('.pg'))b.classList.toggle('vis',+b.dataset.p===fp||+b.dataset.p===rp);
+  for(let i=0;i<N;i++)$('pos'+i).textContent=i<n?'Rear stack':(i===n?'Front, on top':'Front stack');
+}
+$('map').innerHTML=leaves.map((_,i)=>{const a=2*i+1,b=2*i+2;
+  const c=p=>'<button class="pg" data-p="'+p+'"><b>p.'+p+'</b><small>'+PAGE[p][0]+'</small></button>';
+  return '<tr><td class="n">'+(i+1)+'</td><td>'+c(a)+'</td><td>'+c(b)+'</td><td class="pos" id="pos'+i+'"></td></tr>'}).join('');
+document.querySelectorAll('.pg').forEach(b=>b.onclick=()=>{const p=+b.dataset.p;stopDemo();flipTo(p%2?(p-1)/2:p/2);view(p%2?'front':'rear')});
+
+// ---------- views ----------
+const VIEWS={front:[0,4.4,25],rear:[0,4.4,-25],side:[25,4.2,0.01],persp:[15,9,18]};
+const VNAME={front:'front',rear:'rear',side:'side profile',persp:'perspective'};
+let camAnim=null;
+function view(v){const to=new THREE.Vector3(...VIEWS[v]);camAnim={from:camera.position.clone(),to,t:0,tf:controls.target.clone()};
+  document.querySelectorAll('#views .btn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('bView').textContent='View: '+VNAME[v]}
+document.querySelectorAll('#views .btn').forEach(b=>b.onclick=()=>{stopDemo();setSpin(false);view(b.dataset.v)});
+camera.position.set(...VIEWS.persp);
+
+// ---------- controls ----------
+let demo=null;
+function stopDemo(){if(demo){clearTimeout(demo);demo=null;$('demo').classList.remove('on');setSpin(false)}}
+function setSpin(on){controls.autoRotate=on;controls.autoRotateSpeed=2.2;$('spin').classList.toggle('on',on)}
+$('next').onclick=()=>{stopDemo();flipTo(flippedCount()+1)};
+$('prev').onclick=()=>{stopDemo();flipTo(flippedCount()-1)};
+$('slider').oninput=e=>{stopDemo();flipTo(+e.target.value,0.08)};
+$('spin').onclick=()=>{stopDemo();setSpin(!controls.autoRotate)};
+$('reset').onclick=()=>{stopDemo();setSpin(false);flipTo(0,0.06);controls.target.copy(TARGET);view('persp')};
+$('demo').onclick=()=>{if(demo){stopDemo();return}
+  $('demo').classList.add('on');flipTo(0,0.05);view('persp');setSpin(true);controls.autoRotateSpeed=1.4;
+  let n=0,dir=1;const step=()=>{n+=dir;if(n>N){dir=-1;n=N-1}if(n<0){stopDemo();return}flipTo(n);demo=setTimeout(step,n===N?2600:1700)};
+  demo=setTimeout(step,1200)};
+$('holes').onchange=e=>setHoles(e.target.checked);
+$('impo').onchange=e=>{impo=e.target.value;setImpo(impo)};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowRight'){stopDemo();flipTo(flippedCount()+1)}if(e.key==='ArrowLeft'){stopDemo();flipTo(flippedCount()-1)}});
+controls.addEventListener('start',()=>{camAnim=null;if(demo)stopDemo()});
+
+// click a leaf to flip it
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+  const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,camera);const hit=ray.intersectObjects(pickables)[0];if(!hit)return;
+  const L=leaves[hit.object.userData.i];stopDemo();flipTo(flippedCount()+(L.target===0?1:-1))});
+
+// ---------- loop ----------
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+  camera.fov=w/h<1?44:30;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  leaves.forEach((L,i)=>{if(L.delay>0){L.delay-=dt;return}
+    const goal=L.target;if(L.q!==goal){L.q+=Math.sign(goal-L.q)*dt/0.95;L.q=Math.min(1,Math.max(0,L.q));L.p=ease(L.q);L.dirty=true}
+    if(L.dirty){shape(L,i);L.dirty=false}});
+  if(camAnim){camAnim.t=Math.min(1,camAnim.t+dt/0.9);const k=ease(camAnim.t);
+    const a=camAnim.from,b=camAnim.to;const ra=a.clone().sub(TARGET),rb=b.clone().sub(TARGET);
+    const sa=new THREE.Spherical().setFromVector3(ra),sb=new THREE.Spherical().setFromVector3(rb);
+    let dth=sb.theta-sa.theta;if(dth>Math.PI)dth-=2*Math.PI;if(dth<-Math.PI)dth+=2*Math.PI;
+    const s=new THREE.Spherical(sa.radius+(sb.radius-sa.radius)*k,sa.phi+(sb.phi-sa.phi)*k,sa.theta+dth*k);
+    camera.position.setFromSpherical(s).add(TARGET);controls.target.lerpVectors(camAnim.tf,TARGET,k);if(camAnim.t>=1)camAnim=null}
+  controls.update();renderer.render(scene,camera);requestAnimationFrame(frame)}
+setImpo(impo);ui();requestAnimationFrame(frame);
+window.__cal={flipTo,view,leaves,setImpo};
+}
+</script>
+</body>
+</html>
