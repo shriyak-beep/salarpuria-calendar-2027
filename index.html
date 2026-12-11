@@ -153,11 +153,9 @@ ul.notes li{margin:4px 0}
 {
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const PRAC=['Surya pranayama','Maitri meditation','Sheetkari pranayama','Shoo hum meditation','Nadi shuddhi','Natraj meditation','Brahmari pranayama','Mudra meditation','Ujjayi pranayama','Trataka meditation','Bhastrika pranayama','Sankalpa meditation'];
-const PAGE={1:['Cover','2027 Calendar']};
-MONTHS.forEach((m,i)=>{PAGE[2*i+2]=[m+' illustration',PRAC[i]+' + mini-calendar'];PAGE[2*i+3]=[m+' date grid','Holidays + notes']});
-PAGE[26]=['Corporate back page','Dark, QR, office address'];
-PAGE[27]=['2028 year planner','12 mini-months'];
-PAGE[28]=['About the calendar','Dark, credits and intro text'];
+const PAGE={1:['Cover','2027 Calendar'],2:['2028 year planner','12 mini-months'],3:['About the calendar','Dark, credits and intro text']};
+MONTHS.forEach((m,i)=>{PAGE[2*i+4]=[m+' date grid','Holidays + notes'];PAGE[2*i+5]=[m+' illustration',PRAC[i]+' + mini-calendar']});
+PAGE[28]=['Corporate back page','Dark, QR, office address'];
 const N=14, img=p=>'p'+String(p).padStart(2,'0')+'.jpg';
 const frontPage=n=>n<N?2*n+1:null, rearPage=n=>n>0?2*n:null;
 
@@ -282,7 +280,7 @@ function ui(){
   const v=rp===28;
   $('p28').className='p28'+(v?' vis':'');
   $('p28').innerHTML=v?'<b>Page 28 is visible now</b>, on the rear, as the reverse of leaf 14. This only happens after all 14 leaves are flipped. The front then shows only the bare stand.'
-    :'<b>Page 28: hidden.</b> It is the reverse of leaf 14 (behind the 2028 planner) and faces the stand\'s front panel. It appears only at stage 14 of 14, after every leaf has been flipped. <button class="btn" id="go28" style="min-height:32px;margin-top:6px">Show me</button>';
+    :'<b>Page 28: hidden.</b> It is the reverse of leaf 14 (behind p.27, the December illustration) and faces the stand\'s front panel. It appears only at stage 14 of 14, after every leaf has been flipped. <button class="btn" id="go28" style="min-height:32px;margin-top:6px">Show me</button>';
   const g=$('go28');if(g)g.onclick=()=>{flipTo(14,0.08);view('rear')};
   for(const b of document.querySelectorAll('.pg'))b.classList.toggle('vis',+b.dataset.p===fp||+b.dataset.p===rp);
   for(let i=0;i<N;i++)$('pos'+i).textContent=i<n?'Rear stack':(i===n?'Front, on top':'Front stack');
